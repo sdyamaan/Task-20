@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Tag Input</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Animated gradient background */
+    body {
+      background: linear-gradient(-45deg, #667eea, #764ba2, #6b73ff, #000dff);
+      background-size: 400% 400%;
+      animation: gradientMove 15s ease infinite;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Tag enter animation */
+    .tag-enter {
+      animation: tagPop 0.25s ease forwards;
+    }
+
+    @keyframes tagPop {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Tag remove animation */
+    .tag-remove {
+      animation: tagFade 0.2s ease forwards;
+    }
+
+    @keyframes tagFade {
+      to {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+  <div class="w-full max-w-2xl">
+    <div class="bg-white/10 backdrop-blur-xl border border-white/20 
+                rounded-2xl p-4 shadow-2xl">
+
+      <div id="tagContainer"
+           class="flex flex-wrap gap-2 items-center">
+
+        <input
+          id="tagInput"
+          type="text"
+          placeholder="Add a tag..."
+          class="flex-1 bg-transparent outline-none text-white 
+                 placeholder-white/60 py-2 px-1 min-w-[120px]"
+        />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tagInput = document.getElementById("tagInput");
+    const tagContainer = document.getElementById("tagContainer");
+
+    let tags = [];
+
+    function createTag(text) {
+      const tag = document.createElement("div");
+      tag.className = `
+        tag-enter
+        flex items-center gap-2
+        bg-white/20 text-white
+        px-3 py-1 rounded-full
+        text-sm font-medium
+        backdrop-blur-md
+        border border-white/30
+        hover:bg-white/30
+        transition
+      `;
+
+      tag.innerHTML = `
+        <span>${text}</span>
+        <button class="text-white/70 hover:text-red-400 transition">
+          ✕
+        </button>
+      `;
+
+      const deleteBtn = tag.querySelector("button");
+
+      deleteBtn.addEventListener("click", () => {
+        tag.classList.add("tag-remove");
+        setTimeout(() => {
+          tag.remove();
+          tags = tags.filter(t => t !== text);
+        }, 200);
+      });
+
+      return tag;
+    }
+
+    function addTag(text) {
+      text = text.trim();
+      if (text && !tags.includes(text)) {
+        tags.push(text);
+        const tagElement = createTag(text);
+        tagContainer.insertBefore(tagElement, tagInput);
+        tagInput.value = "";
+      }
+    }
+
+    tagInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTag(tagInput.value);
+      }
+    });
+
+    tagInput.addEventListener("blur", () => {
+      if (tagInput.value.trim()) {
+        addTag(tagInput.value);
+      }
+    });
+  </script>
+</body>
+</html>
